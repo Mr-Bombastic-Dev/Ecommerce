@@ -1,5 +1,4 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const session = require('express-session');
 const MongoStore = require('connect-mongo').default;
 const morgan = require('morgan');
@@ -7,16 +6,14 @@ const methodOverride = require('method-override');
 const path = require('path');
 require('dotenv').config();
 
-const connectDB = require('./config/connection.js');
-
+const connectDB = require('./config/connection');
 
 const app = express();
 
-
-// ─── Database Connect ────────────────────────────
+// ─── Database ─────────────────────────────────────
 connectDB();
 
-// ─── View Engine ─────────────────────────────────
+// ─── View Engine ──────────────────────────────────
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -27,19 +24,19 @@ app.use(express.json());
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ─── Session Setup ───────────────────────────────
+// ─── Session — connect-mongo 6 ───────────────────
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  store: new MongoStore({
+  store: MongoStore.create({
     mongoUrl: process.env.MONGODB_URI,
     collectionName: 'sessions'
   }),
   cookie: { maxAge: 1000 * 60 * 60 * 24 * 7 }
 }));
 
-// ─── Global Variables ────────────────────────────
+// ─── Global Variables ─────────────────────────────
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
   res.locals.success = req.session.success || null;
@@ -49,12 +46,22 @@ app.use((req, res, next) => {
   next();
 });
 
-// ─── Test Route ──────────────────────────────────
+// ─── Routes ───────────────────────────────────────
+const authRoutes = require('./routes/authRoutes');
+app.use('/', authRoutes);
+
+// ─── Home ─────────────────────────────────────────
 app.get('/', (req, res) => {
   res.render('index', { title: 'Home' });
 });
 
-// ─── Server Start ────────────────────────────────
+// ─── Express 5 Error Handler ──────────────────────
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).render('index', { title: 'Error' });
+});
+
+// ─── Server ───────────────────────────────────────
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
