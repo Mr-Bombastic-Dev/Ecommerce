@@ -50,6 +50,12 @@ app.use((req, res, next) => {
 const authRoutes = require('./routes/authRoutes');
 app.use('/', authRoutes);
 
+const productRoutes = require('./routes/productRoutes');
+app.use('/',productRoutes);
+
+const cartRoutes = require('./routes/cartRoutes');
+app.use('/', cartRoutes);
+
 // ─── Home ─────────────────────────────────────────
 app.get('/', (req, res) => {
   res.render('index', { title: 'Home' });

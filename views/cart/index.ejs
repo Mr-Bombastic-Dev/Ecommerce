@@ -1,0 +1,71 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+</head>
+<body>
+
+  <h1>🛒 Mera Cart</h1>
+
+  <a href="/products">← Shopping Continue Karo</a>
+
+  <% if(success) { %>
+    <p style="color:green"><%= success %></p>
+  <% } %>
+  <% if(error) { %>
+    <p style="color:red"><%= error %></p>
+  <% } %>
+
+  <% if(!cart || cart.items.length === 0) { %>
+    <p>Cart khali hai!</p>
+    <a href="/products">Products Dekho</a>
+  <% } else { %>
+
+    <% cart.items.forEach(item => { %>
+      <div>
+        <% if(item.product.images.length > 0) { %>
+          <img src="<%= item.product.images[0].url %>" 
+               width="100" alt="<%= item.product.name %>"/>
+        <% } %>
+
+        <h3><%= item.product.name %></h3>
+        <p>Price: ₹<%= item.price %></p>
+
+        <!-- Quantity Update -->
+        <form action="/cart/update" method="POST">
+          <input type="hidden" name="itemId" value="<%= item._id %>"/>
+          <input type="number" name="quantity" 
+                 value="<%= item.quantity %>" min="1"/>
+          <button type="submit">Update</button>
+        </form>
+
+        <!-- Remove -->
+        <form action="/cart/remove/<%= item._id %>?_method=DELETE" 
+              method="POST">
+          <button type="submit">Remove</button>
+        </form>
+
+        <p>Subtotal: ₹<%= item.price * item.quantity %></p>
+      </div>
+      <hr>
+    <% }) %>
+
+    <h2>Total: ₹<%= cart.totalPrice %></h2>
+
+    <!-- Clear Cart -->
+    <form action="/cart/clear" method="POST">
+      <button type="submit">Cart Clear Karo</button>
+    </form>
+
+    <!-- Checkout -->
+    <a href="/checkout">
+      <button>Checkout Karo →</button>
+    </a>
+
+  <% } %>
+
+</body>
+</html>
+```

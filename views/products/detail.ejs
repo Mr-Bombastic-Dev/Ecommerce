@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+</head>
+<body>
+
+
+  <a href="/products">← Wapas Jao</a>
+
+  <% if(success) { %>
+    <p style="color:green"><%= success %></p>
+  <% } %>
+  <% if(error) { %>
+    <p style="color:red"><%= error %></p>
+  <% } %>
+
+  <h1><%= product.name %></h1>
+
+  <% if(product.images.length > 0) { %>
+    <% product.images.forEach(img => { %>
+      <img src="<%= img.url %>" width="300" alt="<%= product.name %>"/>
+    <% }) %>
+  <% } %>
+
+  <p><%= product.description %></p>
+
+  <% if(product.discountPrice > 0) { %>
+    <p>
+      <s>₹<%= product.price %></s>
+      ₹<%= product.discountPrice %>
+    </p>
+  <% } else { %>
+    <p>₹<%= product.price %></p>
+  <% } %>
+
+  <p>Category: <%= product.category %></p>
+  <p>Brand: <%= product.brand %></p>
+  <p>Stock: <%= product.stock %></p>
+
+  <!-- Add to Cart -->
+  <% if(user && user.role === 'customer') { %>
+    <form action="/cart/add" method="POST">
+      <input type="hidden" name="productId" value="<%= product._id %>"/>
+      <input type="number" name="quantity" 
+             value="1" min="1" 
+             max="<%= product.stock %>"/>
+      <button type="submit">🛒 Cart Mein Daalo</button>
+    </form>
+  <% } else if(!user) { %>
+    <a href="/login">Login Karo to Buy</a>
+  <% } %>
+
+</body>
+</html>

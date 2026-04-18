@@ -10,14 +10,41 @@
   <h1>Register</h1>
 
   <% if(error) { %>
-    <p style="color:red;"><%= error %></p>
+    <p style="color:red"><%= error %></p>
   <% } %>
 
   <form action="/register" method="POST">
-    <input type="text" name="name" placeholder="Name" required /><br>
-    <input type="email" name="email" placeholder="Email" required /><br>
-    <input type="password" name="password" placeholder="Password" required /><br>
-    <input type="password" name="confirmPassword" placeholder="Confirm Password" required /><br>
+
+    <input type="text" name="name" 
+           placeholder="Apna naam" required/><br>
+
+    <input type="email" name="email" 
+           placeholder="Email" required/><br>
+
+    <input type="password" name="password" 
+           placeholder="Password" required/><br>
+
+    <input type="password" name="confirmPassword" 
+           placeholder="Confirm Password" required/><br>
+
+    <!-- Role Selection -->
+    <label>Aap kaun hain?</label><br>
+
+    <label>
+      <input type="radio" name="role" value="customer" checked/>
+      🛒 Customer — Shopping karna hai
+    </label><br>
+
+    <label>
+      <input type="radio" name="role" value="seller"/>
+      🏪 Seller — Products bechne hain
+    </label><br>
+
+    <label>
+      <input type="radio" name="role" value="delivery"/>
+      🚚 Delivery — Orders deliver karne hain
+    </label><br><br>
+
     <button type="submit">Register</button>
   </form>
 

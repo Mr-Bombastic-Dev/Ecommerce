@@ -1,36 +1,46 @@
 const User = require('../models/User');
 
-// ─── Register Page ────────────────────────────────
+// ─── Register Page ───────────────────────────────
 exports.getRegister = (req, res) => {
   res.render('auth/register', { title: 'Register' });
 };
 
-// ─── Register Logic ───────────────────────────────
+// ─── Register Logic ──────────────────────────────
 exports.postRegister = async (req, res) => {
   try {
     const { name, email, password, confirmPassword } = req.body;
 
+    // Validation
     if (!name || !email || !password || !confirmPassword) {
-      req.session.error = 'Saare fields bharna zaroori hain';
-      return res.redirect('/register');
-    }
-    if (password !== confirmPassword) {
-      req.session.error = 'Passwords match nahi kar rahe';
-      return res.redirect('/register');
-    }
-    if (password.length < 6) {
-      req.session.error = 'Password 6 characters ka hona chahiye';
+      req.session.error = ' All fields are required'; 
       return res.redirect('/register');
     }
 
+    if (password !== confirmPassword) {
+      req.session.error = 'Password not matching'; 
+      return res.redirect('/register');
+    }
+
+    if (password.length < 6) {
+      req.session.error =  'Password should be at least 6 characters long';
+      return res.redirect('/register');
+    }
+
+    // Check karo email pehle se toh nahi hai
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      req.session.error = 'Ye email pehle se registered hai';
+      req.session.error = 'This email is already registered';
       return res.redirect('/register');
     }
 
-    const user = await User.create({ name, email, password });
+    // User banao
+    const role = ['customer', 'seller', 'delivery'].includes(req.body.role) 
+       ? req.body.role 
+       : 'customer';
 
+    const user = await User.create({ name, email, password, role });
+
+    // Session set karo
     req.session.user = {
       _id: user._id,
       name: user.name,
@@ -38,43 +48,49 @@ exports.postRegister = async (req, res) => {
       role: user.role
     };
 
-    req.session.success = `Welcome ${user.name}!`;
+    req.session.success = `Welcome ${user.name}! Account created successfully.`;
     res.redirect('/');
 
   } catch (error) {
-    console.log('Register Error:', error.message);
-    req.session.error = 'Kuch galat hua, dobara try karo';
+    console.log('FULL ERROR:', error);
+    console.log('ERROR MESSAGE:', error.message);
+    console.log('ERROR STACK:', error.stack);
+    req.session.error = 'Something went wrong, please try again';
     res.redirect('/register');
   }
 };
 
-// ─── Login Page ───────────────────────────────────
+// ─── Login Page ──────────────────────────────────
 exports.getLogin = (req, res) => {
   res.render('auth/login', { title: 'Login' });
 };
 
-// ─── Login Logic ──────────────────────────────────
+// ─── Login Logic ─────────────────────────────────
 exports.postLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // Validation
     if (!email || !password) {
-      req.session.error = 'Email aur password zaroori hain';
+      req.session.error = 'Email and password are required';
       return res.redirect('/login');
     }
 
+    // User dhundo
     const user = await User.findOne({ email });
     if (!user) {
-      req.session.error = 'Email ya password galat hai';
+      req.session.error = 'Email or password is incorrect';
       return res.redirect('/login');
     }
 
+    // Password check karo
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
-      req.session.error = 'Email ya password galat hai';
+      req.session.error = 'Email or password is incorrect';
       return res.redirect('/login');
     }
 
+    // Session set karo
     req.session.user = {
       _id: user._id,
       name: user.name,
@@ -86,13 +102,13 @@ exports.postLogin = async (req, res) => {
     res.redirect('/');
 
   } catch (error) {
-    console.log('Login Error:', error.message);
-    req.session.error = 'Kuch galat hua, dobara try karo';
+    console.log(error);
+    req.session.error = 'Something went wrong, please try again';
     res.redirect('/login');
   }
 };
 
-// ─── Logout ───────────────────────────────────────
+// ─── Logout ──────────────────────────────────────
 exports.logout = (req, res) => {
   req.session.destroy();
   res.redirect('/login');

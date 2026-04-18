@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+</head>
+<body>
+
+  <h1>Product Add Karo</h1>
+
+  <% if(error) { %>
+    <p style="color:red"><%= error %></p>
+  <% } %>
+
+  <form action="/seller/products/add" 
+        method="POST" 
+        enctype="multipart/form-data">
+
+    <input type="text" name="name" 
+           placeholder="Product naam" required/><br>
+
+    <textarea name="description" 
+              placeholder="Description" required></textarea><br>
+
+    <input type="number" name="price" 
+           placeholder="Price" required/><br>
+
+    <input type="number" name="discountPrice" 
+           placeholder="Discount Price (optional)"/><br>
+
+    <select name="category" required>
+      <option value="">Category Choose Karo</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Home & Kitchen">Home & Kitchen</option>
+      <option value="Books">Books</option>
+      <option value="Sports">Sports</option>
+      <option value="Beauty">Beauty</option>
+      <option value="Toys">Toys</option>
+    </select><br>
+
+    <input type="text" name="brand" 
+           placeholder="Brand"/><br>
+
+    <input type="number" name="stock" 
+           placeholder="Stock" required/><br>
+
+    <input type="file" name="images" 
+           multiple accept="image/*"/><br>
+
+    <button type="submit">Product Add Karo</button>
+  </form>
+
+</body>
+</html>

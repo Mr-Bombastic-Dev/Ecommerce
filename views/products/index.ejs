@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+</head>
+<body>
+
+  <h1>Products</h1>
+
+  <% if(success) { %>
+    <p style="color:green"><%= success %></p>
+  <% } %>
+  <% if(error) { %>
+    <p style="color:red"><%= error %></p>
+  <% } %>
+
+  <!-- Search Form -->
+  <form action="/products" method="GET">
+    <input type="text" name="search" 
+           placeholder="Search..." 
+           value="<%= search || '' %>"/>
+    <select name="category">
+      <option value="">All Categories</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Home & Kitchen">Home & Kitchen</option>
+      <option value="Books">Books</option>
+      <option value="Sports">Sports</option>
+      <option value="Beauty">Beauty</option>
+      <option value="Toys">Toys</option>
+    </select>
+    <select name="sort">
+      <option value="">Sort By</option>
+      <option value="price_low">Price: Low to High</option>
+      <option value="price_high">Price: High to Low</option>
+      <option value="newest">Newest First</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+
+  <% if(user && (user.role === 'seller' || user.role === 'admin')) { %>
+    <a href="/seller/products/add">+ Product Add Karo</a>
+  <% } %>
+
+  <!-- Products List -->
+  <% if(products.length === 0) { %>
+    <p>Koi product nahi mila</p>
+  <% } else { %>
+    <% products.forEach(product => { %>
+      <div>
+        <% if(product.images.length > 0) { %>
+          <img src="<%= product.images[0].url %>" 
+               width="200" alt="<%= product.name %>"/>
+        <% } %>
+
+        <h3><%= product.name %></h3>
+
+        <% if(product.discountPrice > 0) { %>
+          <p><s>₹<%= product.price %></s> 
+             ₹<%= product.discountPrice %></p>
+        <% } else { %>
+          <p>₹<%= product.price %></p>
+        <% } %>
+
+        <p><%= product.category %></p>
+
+        <a href="/products/<%= product._id %>">Detail Dekho</a>
+
+        <!-- Add to Cart -->
+        <% if(user && user.role === 'customer') { %>
+          <form action="/cart/add" method="POST">
+            <input type="hidden" name="productId" 
+                   value="<%= product._id %>"/>
+            <input type="hidden" name="quantity" value="1"/>
+            <button type="submit">🛒 Add to Cart</button>
+          </form>
+        <% } else if(!user) { %>
+          <a href="/login">Login to Buy</a>
+        <% } %>
+
+        <!-- Admin/Seller Delete -->
+        <% if(user && (user.role === 'admin' || 
+            (user.role === 'seller' && 
+             product.seller && 
+             product.seller.toString() === user._id.toString()))) { %>
+          <form action="/products/<%= product._id %>?_method=DELETE" 
+                method="POST">
+            <button type="submit">Delete</button>
+          </form>
+        <% } %>
+
+      </div>
+      <hr>
+    <% }) %>
+  <% } %>
+
+</body>
+</html>
