@@ -1,87 +1,95 @@
 const mongoose = require('mongoose');
 
 const orderSchema = new mongoose.Schema({
-    user: {
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+  orderItems: [
+    {
+      product: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
+        ref: 'Product',
         required: true
-    },
-    orderItems: [
-        {
-            product: {
-                type: mongoose.Schema.Types.ObjectId,
-                ref: 'Product',
-                requires: true
-            },
-            name : String,
-            image: String,
-            price: Number,
-            quantity: {
-                type: Number,
-                required: true,
-                min: [1, 'Quantity must be at least 1']
-            }
-        }
-    ],
-    shippingAddress: {
-        HouseNo: {
-            type: String,
-            required: true
-        },
-        street: {
-            type: String,
-            required: true
-        },
-        city: {
-            tyep: String,
-            required: true
-        },
-        state: {
-            tyep: String,
-            required: true
-        },
-        pincode: {
-            tyep: String,
-            required: true
-        },
-        phone: {
-            tyep: String,
-            required: true
-        }
-    },
-    paymentMethod: {
-        tyep: String,
-        enum: ['COD','Razorpay'],
-        default: 'COD'
-    },
-    paymentStatus: {
-        type: String,
-        enum: ['Pending', 'Completed', 'Failed'],
-        default: 'Pending'
-    },
-    razorpayOrderId: String,
-    razorpayPaymentId: String,
-    itemsPrice: {
+      },
+      name: {
+        type: String
+      },
+      image: {
+        type: String
+      },
+      price: {
+        type: Number
+      },
+      quantity: {
         type: Number,
         required: true,
-        default: 0
+        min: 1
+      }
+    }
+  ],
+  shippingAddress: {
+    street: {
+      type: String,
+      required: true
     },
-    shippingPrice: {
-        type: Number,
-        required: true,
-        default: 0
+    city: {
+      type: String,
+      required: true
     },
-    orderStatus: {
-        type: String,
-        enum: [
-            'Processing',
-            'Shipped',
-            'Delivered',
-            'Cancelled'
-        ],
-        default: 'Processing'
+    state: {
+      type: String,
+      required: true
     },
-    deliveredAt: Date
-},{ timestamps: true});
+    pincode: {
+      type: String,
+      required: true
+    },
+    phone: {
+      type: String,
+      required: true
+    }
+  },
+  paymentMethod: {
+    type: String,
+    enum: ['COD', 'Razorpay'],
+    default: 'COD'
+  },
+  paymentStatus: {
+    type: String,
+    enum: ['Pending', 'Paid', 'Failed'],
+    default: 'Pending'
+  },
+  razorpayOrderId: {
+    type: String
+  },
+  razorpayPaymentId: {
+    type: String
+  },
+  itemsPrice: {
+    type: Number,
+    required: true,
+    default: 0
+  },
+  shippingPrice: {
+    type: Number,
+    required: true,
+    default: 0
+  },
+  totalPrice: {
+    type: Number,
+    required: true,
+    default: 0
+  },
+  orderStatus: {
+    type: String,
+    enum: ['Processing', 'Shipped', 'Delivered', 'Cancelled'],
+    default: 'Processing'
+  },
+  deliveredAt: {
+    type: Date
+  }
+}, { timestamps: true });
 
 module.exports = mongoose.model('Order', orderSchema);

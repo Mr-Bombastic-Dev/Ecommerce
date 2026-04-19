@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+</head>
+<body>
+
+  <a href="/orders">← My Orders</a>
+
+  <% if(success) { %>
+    <p style="color:green"><%= success %></p>
+  <% } %>
+
+  <h1>Order Detail</h1>
+  <p>Order ID: <%= order._id %></p>
+  <p>Status: <%= order.orderStatus %></p>
+  <p>Payment: <%= order.paymentMethod %> 
+     (<%= order.paymentStatus %>)</p>
+  <p>Date: <%= order.createdAt.toDateString() %></p>
+
+  <h2>Items</h2>
+  <% order.orderItems.forEach(item => { %>
+    <div>
+      <% if(item.image) { %>
+        <img src="<%= item.image %>" width="80"/>
+      <% } %>
+      <p><%= item.name %></p>
+      <p>Rs.<%= item.price %> x <%= item.quantity %></p>
+      <p>Subtotal: Rs.<%= item.price * item.quantity %></p>
+    </div>
+    <hr>
+  <% }) %>
+
+  <p>Items: Rs.<%= order.itemsPrice %></p>
+  <p>Shipping: Rs.<%= order.shippingPrice %></p>
+  <h3>Total: Rs.<%= order.totalPrice %></h3>
+
+  <h2>Delivery Address</h2>
+  <p><%= order.shippingAddress.street %></p>
+  <p><%= order.shippingAddress.city %>, 
+     <%= order.shippingAddress.state %></p>
+  <p>Pincode: <%= order.shippingAddress.pincode %></p>
+  <p>Phone: <%= order.shippingAddress.phone %></p>
+
+  <!-- Cancel Button — sirf Processing mein -->
+  <% if(order.orderStatus === 'Processing') { %>
+    <form action="/orders/<%= order._id %>/cancel" method="POST">
+      <button type="submit">Order Cancel Karo</button>
+    </form>
+  <% } %>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+</head>
+<body>
+
+  <h1>Meri Orders</h1>
+
+  <a href="/products">← Shopping Continue Karo</a>
+
+  <% if(success) { %>
+    <p style="color:green"><%= success %></p>
+  <% } %>
+  <% if(error) { %>
+    <p style="color:red"><%= error %></p>
+  <% } %>
+
+  <% if(orders.length === 0) { %>
+    <p>Koi order nahi hai abhi tak!</p>
+    <a href="/products">Shopping Karo</a>
+  <% } else { %>
+    <% orders.forEach(order => { %>
+      <div>
+        <p><b>Order ID:</b> <%= order._id %></p>
+        <p><b>Total:</b> ₹<%= order.totalPrice %></p>
+        <p><b>Payment:</b> <%= order.paymentMethod %></p>
+        <p><b>Status:</b>
+          <% if(order.orderStatus === 'Delivered') { %>
+            <span style="color:green"><b><%= order.orderStatus %></b></span>
+          <% } else if(order.orderStatus === 'Cancelled') { %>
+            <span style="color:red"><b><%= order.orderStatus %></b></span>
+          <% } else { %>
+            <span style="color:orange"><b><%= order.orderStatus %></b></span>
+          <% } %>
+        </p>
+        <p><b>Date:</b> <%= order.createdAt.toDateString() %></p>
+        <a href="/orders/<%= order._id %>">Detail Dekho</a>
+      </div>
+      <hr>
+    <% }) %>
+  <% } %>
+
+</body>
+</html>

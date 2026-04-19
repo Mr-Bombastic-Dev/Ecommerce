@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+</head>
+<body>
+
+  <h1>Checkout</h1>
+
+  <% if(error) { %>
+    <p style="color:red"><%= error %></p>
+  <% } %>
+
+  <!-- Order Summary -->
+  <h2>Order Summary</h2>
+  <% cart.items.forEach(item => { %>
+    <div>
+      <p><%= item.product.name %> x <%= item.quantity %></p>
+      <p>Rs.<%= item.price * item.quantity %></p>
+    </div>
+  <% }) %>
+  <hr>
+  <p>Items Total: Rs.<%= cart.totalPrice %></p>
+  <p>Shipping: <%= cart.totalPrice > 500 ? 'FREE' : 'Rs.50' %></p>
+  <h3>Grand Total: Rs.<%= cart.totalPrice > 500 
+    ? cart.totalPrice 
+    : cart.totalPrice + 50 %></h3>
+
+  <!-- Checkout Form -->
+  <h2>Delivery Address</h2>
+  <form action="/orders/place" method="POST">
+
+    <input type="text" name="street"
+           placeholder="Street / Area" required/><br>
+
+    <input type="text" name="city"
+           placeholder="City" required/><br>
+
+    <input type="text" name="state"
+           placeholder="State" required/><br>
+
+    <input type="text" name="pincode"
+           placeholder="Pincode" required/><br>
+
+    <input type="text" name="phone"
+           placeholder="Phone Number" required/><br>
+
+    <h3>Payment Method</h3>
+
+    <label>
+      <input type="radio" name="paymentMethod"
+             value="COD" checked/>
+      Cash on Delivery (COD)
+    </label><br>
+
+    <label>
+      <input type="radio" name="paymentMethod"
+             value="Razorpay"/>
+      Online Payment (Razorpay)
+    </label><br><br>
+
+    <button type="submit">Order Place Karo</button>
+  </form>
+
+</body>
+</html>

@@ -56,6 +56,9 @@ app.use('/',productRoutes);
 const cartRoutes = require('./routes/cartRoutes');
 app.use('/', cartRoutes);
 
+const orderRoutes = require('./routes/orderRoutes');
+app.use('/',orderRoutes);
+
 // ─── Home ─────────────────────────────────────────
 app.get('/', (req, res) => {
   res.render('index', { title: 'Home' });
